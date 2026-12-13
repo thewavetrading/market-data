@@ -7,6 +7,9 @@ Fuentes:
       * screener tecnico del S&P 500 (503 valores)    -> data/breadth/sp500_<fecha>.csv
       * grupos por industria y por sector             -> data/groups/
   - CBOE (archivos publicos): VIX, VIX9D, VIX3M       -> data/vix/
+  - FRED (archivos publicos, sin clave): ICE BofA US High Yield
+      * BAMLH0A0HYM2   (option-adjusted spread, %)     -> data/credit/
+      * BAMLH0A0HYM2EY (effective yield, %)            -> data/credit/
 
 Al final escribe data/manifest.json con la fecha de los datos y los fallos,
 y anade una fila a data/breadth/breadth_history.csv con el breadth del dia.
@@ -162,6 +165,22 @@ def fetch_vix(manifest):
             manifest["errors"].append(f"{sym}: CBOE no disponible")
 
 
+def fetch_fred(manifest):
+    out = os.path.join(DATA, "credit")
+    os.makedirs(out, exist_ok=True)
+    for sid in ("BAMLH0A0HYM2", "BAMLH0A0HYM2EY"):
+        txt = get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": sid})
+        if txt and sid in txt[:200]:
+            df = pd.read_csv(io.StringIO(txt))
+            df.columns = ["date", sid]
+            df[sid] = pd.to_numeric(df[sid], errors="coerce")
+            df = df.dropna().tail(800)
+            df.to_csv(os.path.join(out, f"{sid}.csv"), index=False)
+            log(f"  {sid}: ultima fila {df.iloc[-1, 0]} = {df.iloc[-1, 1]}")
+        else:
+            manifest["errors"].append(f"{sid}: FRED no disponible")
+
+
 def main():
     if not TOKEN:
         sys.exit("Falta FINVIZ_TOKEN.")
@@ -205,6 +224,8 @@ def main():
     fetch_groups(manifest)
     log("VIX (CBOE)...")
     fetch_vix(manifest)
+    log("Credito high yield (FRED)...")
+    fetch_fred(manifest)
 
     stale = [t for t, d in manifest["last_date"].items() if d != session_date]
     manifest["stale_prices"] = stale

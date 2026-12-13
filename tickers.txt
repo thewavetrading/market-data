@@ -41,6 +41,9 @@ VUG
 MTUM
 SPHB
 ARKK
+# --- Cross-asset (RS panel) ---
+GLD
+IBIT
 # --- Segmentos IA (ETF) ---
 NUKZ
 DTCR
@@ -54,6 +57,11 @@ ARTY
 NASA
 BLOK
 EUV
+# Alternativas por liquidez (el informe usa el mas liquido de cada par)
+AIQ
+SKYY
+NLR
+GRID
 # --- Mag 7 ---
 AAPL
 MSFT
@@ -111,6 +119,9 @@ ORCL
 PLTR
 NOW
 SNOW
+ANT
+# --- Space & connectivity ---
+SPCX
 # --- Otros ---
 MSTR
 COIN
