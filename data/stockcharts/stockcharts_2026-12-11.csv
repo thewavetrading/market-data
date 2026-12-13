@@ -1,0 +1,8 @@
+symbol,name,last,date
+!AAIIBULL,AAII Bulls (%),41.50,2026-12-11
+!AAIIBEAR,AAII Bears (%),35.80,2026-12-11
+!NAAIM,NAAIM Exposure Index,57.29,2026-12-11
+!RYRATMM,Rydex Asset Ratio - Bear + MM Assets/Bull Assets,0.08,2026-12-10
+$CPCE,CBOE Equity Put/Call Ratio,0.58,2026-12-11
+$CPCI,CBOE Index Put/Call Ratio,1.11,2026-12-11
+$MOVE,ICE MOVE Index,87.59,2026-12-11
