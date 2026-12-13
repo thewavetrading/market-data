@@ -166,13 +166,40 @@ def fetch_vix(manifest):
 
 
 def fetch_fred(manifest):
+    """ICE BofA US High Yield (OAS y effective yield) desde FRED.
+    Usa la API oficial si hay FRED_API_KEY (recomendado); si no, el CSV publico
+    con cabecera de navegador. Timeout corto para no bloquear la descarga."""
     out = os.path.join(DATA, "credit")
     os.makedirs(out, exist_ok=True)
+    key = os.environ.get("FRED_API_KEY", "").strip()
+    start = (datetime.now(NY).replace(year=datetime.now(NY).year - 3)).strftime("%Y-%m-%d")
     for sid in ("BAMLH0A0HYM2", "BAMLH0A0HYM2EY"):
-        txt = get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": sid})
-        if txt and sid in txt[:200]:
-            df = pd.read_csv(io.StringIO(txt))
-            df.columns = ["date", sid]
+        df = None
+        for i in range(2):
+            try:
+                if key:
+                    r = requests.get("https://api.stlouisfed.org/fred/series/observations",
+                                     params={"series_id": sid, "api_key": key, "file_type": "json", "observation_start": start},
+                                     timeout=25)
+                    if r.ok:
+                        obs = r.json().get("observations", [])
+                        df = pd.DataFrame([(o["date"], o["value"]) for o in obs], columns=["date", sid])
+                    else:
+                        log(f"  {sid}: FRED API HTTP {r.status_code}")
+                else:
+                    r = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": sid}, timeout=25,
+                                     headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
+                                              "Accept": "text/csv,*/*"})
+                    if r.ok and sid in r.text[:200]:
+                        df = pd.read_csv(io.StringIO(r.text)); df.columns = ["date", sid]
+                    else:
+                        log(f"  {sid}: FRED CSV HTTP {r.status_code}")
+            except requests.RequestException as e:
+                log(f"  {sid}: error de red ({e}); intento {i + 1}")
+            if df is not None:
+                break
+            time.sleep(3)
+        if df is not None and len(df):
             df[sid] = pd.to_numeric(df[sid], errors="coerce")
             df = df.dropna().tail(800)
             df.to_csv(os.path.join(out, f"{sid}.csv"), index=False)
