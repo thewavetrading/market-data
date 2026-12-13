@@ -39,6 +39,7 @@ jobs:
       - name: Descargar datos
         env:
           FINVIZ_TOKEN: ${{ secrets.FINVIZ_TOKEN }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: |
           if [ "${{ inputs.force }}" = "true" ]; then
             python fetch_data.py --force
