@@ -1,7 +1,7 @@
 {
   "session_date": "2026-12-11",
-  "run_at_ny": "2026-12-12 20:38",
-  "run_at_utc": "2026-12-13 01:38",
+  "run_at_ny": "2026-12-12 21:21",
+  "run_at_utc": "2026-12-13 02:21",
   "source_prices": "Finviz Elite export/stock (daily, 2y)",
   "last_date": {
     "SPY": "2026-12-11",
@@ -122,10 +122,7 @@
     "TEM": "2026-12-11"
   },
   "failed_prices": [],
-  "errors": [
-    "BAMLH0A0HYM2: FRED no disponible",
-    "BAMLH0A0HYM2EY: FRED no disponible"
-  ],
+  "errors": [],
   "breadth": {
     "date": "2026-12-11",
     "members": 503,
